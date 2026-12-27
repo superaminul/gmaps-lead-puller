@@ -1,8 +1,8 @@
 # Google Maps Lead Puller
 
-[![Latest Release](https://img.shields.io/github/v/release/superaminul/gmaps-lead-puller?style=for-the-badge&color=10b981&label=Download%20Latest)](https://github.com/superaminul/gmaps-lead-puller/releases/latest)
-![Browser Support](https://img.shields.io/badge/Browser-Chrome%20%7C%20Opera%20GX%20%7C%20Edge%20%7C%20Brave-0284c7?style=for-the-badge)
-![Manifest V3](https://img.shields.io/badge/Manifest-V3-334155?style=for-the-badge)
+[![Download Website](https://img.shields.io/badge/Download%20Website-Open%20Live%20Page-10b981?style=for-the-badge)](https://superaminul.github.io/gmaps-lead-puller/)
+[![Latest Release](https://img.shields.io/github/v/release/superaminul/gmaps-lead-puller?style=for-the-badge&color=0284c7&label=Latest%20ZIP)](https://github.com/superaminul/gmaps-lead-puller/releases/latest)
+![Browser Support](https://img.shields.io/badge/Browser-Chrome%20%7C%20Opera%20GX%20%7C%20Edge%20%7C%20Brave-334155?style=for-the-badge)
 
 A Manifest V3 browser extension that searches **Google Maps** by niche & strict location, opens each shop's **website first** to pull **Phone, Email & Facebook link** (with Google Maps fallback), removes duplicate multi-city branches of the same company, runs silently in the background, and copies cleanly in 1 click into **Google Sheets (`Ctrl+V`)**.
 

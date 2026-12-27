@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Maps Lead Puller — Website-First Lead Extractor for Google Sheets</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #111726;
+      --surface-2: #0c1220;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --cyan: #0284c7;
+      --sky: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.18), transparent 52%),
+        radial-gradient(circle at 85% 20%, rgba(2, 132, 199, 0.12), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      line-height: 1.6;
+      padding: 36px 20px 80px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+
+    .hero { text-align: center; padding: 34px 0 42px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      margin-bottom: 18px;
+    }
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      margin-bottom: 16px;
+    }
+    h1 span {
+      background: linear-gradient(135deg, #10b981, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 16.5px;
+      max-width: 650px;
+      margin: 0 auto 28px;
+    }
+
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 26px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--green), var(--cyan));
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.32);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .meta-note {
+      font-size: 12.5px;
+      color: #64748b;
+    }
+
+    /* Columns Preview Strip */
+    .columns-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 26px 0 34px;
+    }
+    .columns-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .col-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .col-pill {
+      background: var(--surface-2);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .col-pill strong {
+      display: block;
+      font-size: 13.5px;
+      color: #f8fafc;
+    }
+    .col-pill span {
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+    .must { color: #6ee7b7 !important; font-weight: 600; }
+
+    /* Features Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 38px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h3 {
+      font-size: 15.5px;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+    .card p {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Install & Update Boxes */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      margin-bottom: 20px;
+    }
+    .panel h2 {
+      font-size: 20px;
+      margin-bottom: 14px;
+      color: #f8fafc;
+    }
+    .panel ol {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+    .panel strong { color: #fff; }
+    code {
+      background: rgba(0, 0, 0, 0.45);
+      color: #34d399;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .cmd-box {
+      margin-top: 16px;
+      background: #060911;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cmd-text {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      color: #7dd3fc;
+      overflow-x: auto;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .copy-btn {
+      padding: 7px 13px;
+      border-radius: 7px;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover { background: rgba(16, 185, 129, 0.28); }
+
+    footer {
+      text-align: center;
+      margin-top: 44px;
+      color: #64748b;
+      font-size: 13px;
+    }
+    footer a { color: #7dd3fc; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="pill">
+        <span class="pill-dot"></span>
+        <span id="version-pill">v1.0.7 • Chrome, Opera GX, Edge &amp; Brave • Built-In Updater</span>
+      </div>
+      <h1>Pull Clean Local Leads with <span>Google Maps Lead Puller</span></h1>
+      <p class="sub">
+        Searches Google Maps by niche &amp; strict location, opens each business website first for Phone, Email &amp; Facebook, removes duplicate multi-city branches, and copies straight into Google Sheets in 1 click.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" id="download-btn" href="https://github.com/superaminul/gmaps-lead-puller/releases/latest/download/gmaps-lead-puller.zip">
+          ⬇ Download Latest Extension (.zip)
+        </a>
+        <a class="btn btn-secondary" href="#install">How to Install (30 sec)</a>
+        <a class="btn btn-secondary" href="https://github.com/superaminul/gmaps-lead-puller" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+      <div class="meta-note">No Git required • 64 KB clean package • Runs silently in the background</div>
+    </section>
+
+    <section class="columns-card">
+      <div class="columns-title">1-Click Google Sheets Output (Exact 5 Columns — Just Press Ctrl+V)</div>
+      <div class="col-pills">
+        <div class="col-pill"><strong>1. Name</strong><span>Official shop name</span></div>
+        <div class="col-pill"><strong>2. Phone Number</strong><span class="must">100% Must (Website first)</span></div>
+        <div class="col-pill"><strong>3. Email</strong><span>Homepage + Contact page</span></div>
+        <div class="col-pill"><strong>4. Facebook Link</strong><span>Clean normalized page URL</span></div>
+        <div class="col-pill"><strong>5. Address</strong><span class="must">100% Must (Strict filter)</span></div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>Website-First Enrichment</h3>
+        <p>Automatically opens each business website (and checks its Contact/About page if Email or Facebook is missing) before falling back to Google Maps.</p>
+      </div>
+      <div class="card">
+        <h3>Strict Toronto / GTA &amp; Multi-City</h3>
+        <p>Built-in Toronto &amp; GTA city, neighbourhood, and postal-code matching keeps every lead inside your target area while supporting any city worldwide.</p>
+      </div>
+      <div class="card">
+        <h3>Zero Duplicate Branches</h3>
+        <p>Automatically picks only 1 branch per company across GTA cities (matching brand name, shared website domain, and shared phone number).</p>
+      </div>
+      <div class="card">
+        <h3>Smart Skip-Ahead History</h3>
+        <p>Click Start Puller again for 20 more leads and it automatically scrolls past already-collected shops to pull fresh new ones.</p>
+      </div>
+      <div class="card">
+        <h3>Background-Safe Mode</h3>
+        <p>Start a Priority List batch and switch to YouTube, Google Sheets, or any other app—runs silently without stealing your focus.</p>
+      </div>
+      <div class="card">
+        <h3>Live Progress &amp; Auto-Update Alerts</h3>
+        <p>Watch each stage live on the dashboard, copy all or new rows in 1 click, and get automatic alerts whenever a newer version drops.</p>
+      </div>
+    </section>
+
+    <section id="install" class="panel">
+      <h2>3-Step Quick Install (30 Seconds — No Git Required)</h2>
+      <ol>
+        <li>Click <strong>Download Latest Extension (.zip)</strong> above and extract the ZIP to a permanent folder (for example, <code>Documents\gmaps-lead-puller</code>).</li>
+        <li>Open <code>chrome://extensions</code> (or <code>opera://extensions</code> in Opera GX) and turn <strong>ON</strong> <strong>Developer mode</strong> (top-right).</li>
+        <li>Click <strong>Load unpacked</strong> → select the extracted <code>gmaps-lead-puller</code> folder → pin the extension and start pulling!</li>
+      </ol>
+
+      <div class="cmd-box" title="Optional 1-line PowerShell installer for Windows">
+        <div class="cmd-text" id="ps-cmd">$d="$HOME\Documents\gmaps-lead-puller"; New-Item -ItemType Directory -Force $d | Out-Null; $z="$env:TEMP\gmlp.zip"; Invoke-WebRequest "https://github.com/superaminul/gmaps-lead-puller/releases/latest/download/gmaps-lead-puller.zip" -OutFile $z; Expand-Archive $z $d -Force; Remove-Item $z; explorer $d</div>
+        <button class="copy-btn" id="copy-ps-btn">Copy 1-Line Install</button>
+      </div>
+    </section>
+
+    <section id="update" class="panel">
+      <h2>2-Second Future Updates (No Resending Files!)</h2>
+      <ol>
+        <li>Whenever a new update is released, the dashboard shows a glowing <strong>⬆ Update Available</strong> badge automatically.</li>
+        <li>Open your <code>gmaps-lead-puller</code> folder and double-click <code>UPDATE.bat</code> (works on Windows even without Git!).</li>
+        <li>Go to <code>chrome://extensions</code> (or <code>opera://extensions</code>) and click <strong>Reload (↻)</strong> on <strong>Google Maps Lead Puller</strong> — done!</li>
+      </ol>
+    </section>
+
+    <footer>
+      Google Maps Lead Puller •
+      <a href="https://github.com/superaminul/gmaps-lead-puller" target="_blank" rel="noopener">Source on GitHub</a> •
+      <a href="https://github.com/superaminul/gmaps-lead-puller/releases/latest" target="_blank" rel="noopener">All Releases</a>
+    </footer>
+  </div>
+
+  <script>
+    // Auto-sync live version badge from GitHub so the site always shows the latest version
+    fetch("https://raw.githubusercontent.com/superaminul/gmaps-lead-puller/main/manifest.json", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((m) => {
+        if (m && m.version) {
+          document.getElementById("version-pill").textContent =
+            `v${m.version} • Chrome, Opera GX, Edge & Brave • Built-In Updater`;
+        }
+      })
+      .catch(() => {});
+
+    document.getElementById("copy-ps-btn").addEventListener("click", async () => {
+      const text = document.getElementById("ps-cmd").textContent;
+      const btn = document.getElementById("copy-ps-btn");
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "Copied ✓";
+        setTimeout(() => (btn.textContent = "Copy 1-Line Install"), 2000);
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>

@@ -29,7 +29,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "Expand-Archive -Path $zip -DestinationPath $tmp -Force;" ^
   "$src = Join-Path $tmp 'gmaps-lead-puller-main';" ^
   "$dest = (Get-Location).Path;" ^
-  "Get-ChildItem -Path $src -Force | Where-Object { $_.Name -notin @('.git','.gitignore','tests') } | ForEach-Object { Copy-Item -Path $_.FullName -Destination $dest -Recurse -Force };" ^
+  "Get-ChildItem -Path $src -Force | Where-Object { $_.Name -notin @('.git','.gitignore','tests','docs') } | ForEach-Object { Copy-Item -Path $_.FullName -Destination $dest -Recurse -Force };" ^
   "Remove-Item -Force $zip; Remove-Item -Recurse -Force $tmp;"
 
 if %errorlevel% neq 0 (

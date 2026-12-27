@@ -56,7 +56,7 @@ let storageWarnedThisRun = false;
 const logEntries = [];
 const DEFAULT_TITLE = "Google Maps Lead Puller — Live Dashboard";
 const REMOTE_MANIFEST_URL = "https://raw.githubusercontent.com/superaminul/gmaps-lead-puller/main/manifest.json";
-const RELEASES_URL = "https://github.com/superaminul/gmaps-lead-puller/releases/latest";
+const RELEASES_URL = "https://superaminul.github.io/gmaps-lead-puller/#update";
 const MAX_WEBSITE_CACHE_ENTRIES = 500;
 const TRACKING_QUERY_PARAMS = new Set([
   "fbclid",
