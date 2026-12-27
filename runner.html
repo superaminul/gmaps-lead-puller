@@ -73,6 +73,27 @@
     .badge[data-tone="working"] { background: #0c4a6e; color: #7dd3fc; }
     .badge[data-tone="success"] { background: #14532d; color: #86efac; }
     .badge[data-tone="error"] { background: #7f1d1d; color: #fca5a5; }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .update-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #059669, #0284c7);
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+      transition: filter 0.15s ease;
+    }
+    .update-pill:hover { filter: brightness(1.1); }
 
     /* HERO PROGRESS TRACKER (Full Width Front & Center) */
     .tracker-card {
@@ -587,11 +608,21 @@
       <div class="brand">
         <span class="dot" id="live-dot"></span>
         <div>
-          <h1>Google Maps Lead Puller v1.0.6</h1>
+          <h1>Google Maps Lead Puller v1.0.7</h1>
           <div class="subtitle">Website-First Phone, Email &amp; Facebook Extractor &middot; 1-Click Copy to Google Sheets</div>
         </div>
       </div>
-      <span class="badge" id="status-badge" data-tone="neutral">Idle — Ready</span>
+      <div class="topbar-right">
+        <a
+          class="update-pill hidden"
+          id="update-pill"
+          href="https://github.com/superaminul/gmaps-lead-puller/releases/latest"
+          target="_blank"
+          rel="noopener"
+          title="Run UPDATE.bat or download the latest release ZIP, then click Reload in your browser's extensions page"
+        ></a>
+        <span class="badge" id="status-badge" data-tone="neutral">Idle — Ready</span>
+      </div>
     </div>
 
     <!-- FRONT & CENTER HERO PROGRESS TRACKER -->

@@ -55,6 +55,8 @@ let copyNewResetTimer = null;
 let storageWarnedThisRun = false;
 const logEntries = [];
 const DEFAULT_TITLE = "Google Maps Lead Puller — Live Dashboard";
+const REMOTE_MANIFEST_URL = "https://raw.githubusercontent.com/superaminul/gmaps-lead-puller/main/manifest.json";
+const RELEASES_URL = "https://github.com/superaminul/gmaps-lead-puller/releases/latest";
 const MAX_WEBSITE_CACHE_ENTRIES = 500;
 const TRACKING_QUERY_PARAMS = new Set([
   "fbclid",
@@ -1333,9 +1335,41 @@ function applyQuickLaunch(ql) {
   }
 }
 
+function isNewerSemver(remoteVer, localVer) {
+  const r = String(remoteVer || "").split(".").map((n) => parseInt(n, 10) || 0);
+  const l = String(localVer || "").split(".").map((n) => parseInt(n, 10) || 0);
+  const len = Math.max(r.length, l.length);
+  for (let i = 0; i < len; i++) {
+    const rv = r[i] || 0;
+    const lv = l[i] || 0;
+    if (rv > lv) return true;
+    if (rv < lv) return false;
+  }
+  return false;
+}
+
+async function checkForExtensionUpdate() {
+  try {
+    const manifest = chrome.runtime && chrome.runtime.getManifest ? chrome.runtime.getManifest() : null;
+    const localVer = (manifest && manifest.version) || "0.0.0";
+    const resp = await fetch(REMOTE_MANIFEST_URL, { cache: "no-store" });
+    if (!resp || !resp.ok) return;
+    const remote = await resp.json();
+    const remoteVer = remote && remote.version ? String(remote.version).trim() : "";
+    if (remoteVer && isNewerSemver(remoteVer, localVer) && els.updatePill) {
+      els.updatePill.textContent = `⬆ Update v${remoteVer} Available`;
+      els.updatePill.href = RELEASES_URL;
+      els.updatePill.classList.remove("hidden");
+    }
+  } catch (_) {
+    // Silent ignore when offline or blocked
+  }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   els.liveDot = document.getElementById("live-dot");
   els.badge = document.getElementById("status-badge");
+  els.updatePill = document.getElementById("update-pill");
   els.nowKicker = document.getElementById("now-kicker");
   els.nowTitle = document.getElementById("now-title");
   els.nowDetail = document.getElementById("now-detail");
@@ -1398,6 +1432,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   syncUiFromSettings();
   renderLeadsTable();
   renderSkippedTable();
+  checkForExtensionUpdate();
 
   // Activity feed expand/collapse
   els.toggleActivityBtn.addEventListener("click", () => {

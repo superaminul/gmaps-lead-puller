@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Google Maps Lead Puller",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Searches Google Maps by niche & strict location, opens business websites first to pull Name, Phone, Email, Facebook link & Address, and copies cleanly to Google Sheets.",
   "permissions": [
     "tabs",
