@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Google Maps Lead Puller",
+  "version": "1.0.6",
+  "description": "Searches Google Maps by niche & strict location, opens business websites first to pull Name, Phone, Email, Facebook link & Address, and copies cleanly to Google Sheets.",
+  "permissions": [
+    "tabs",
+    "scripting",
+    "storage",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "https://www.google.com/maps/*",
+    "https://maps.google.com/*",
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Google Maps Lead Puller",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Maps Lead Puller</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 320px;
+      padding: 14px;
+      background: #14171f;
+      color: #e8ecf1;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #2a3140;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+    .title {
+      font-weight: 700;
+      font-size: 14px;
+      color: #f8fafc;
+    }
+    .count-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #86efac;
+      font-weight: 600;
+    }
+    .field {
+      margin-bottom: 9px;
+    }
+    label {
+      display: block;
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid #2f394e;
+      background: #0b0e14;
+      color: #f8fafc;
+      font-size: 12.5px;
+    }
+    input:focus {
+      outline: none;
+      border-color: #10b981;
+    }
+    .btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #0284c7);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary {
+      background: #252d3d;
+      color: #e2e8f0;
+      border: 1px solid #364156;
+    }
+    .btn-secondary:hover { background: #303a4f; }
+    .hint {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <span class="dot"></span>
+      <span class="title">GMaps Lead Puller</span>
+    </div>
+    <span class="count-pill" id="saved-count">0 saved</span>
+  </div>
+
+  <div class="field">
+    <label for="cat-in">Category / Niche</label>
+    <input id="cat-in" type="text" value="dashcam installation" placeholder="e.g. dashcam installation" />
+  </div>
+  <div class="field">
+    <label for="loc-in">Location (Strict)</label>
+    <input id="loc-in" type="text" value="Toronto, GTA" placeholder="e.g. Toronto, GTA" />
+  </div>
+
+  <button class="btn btn-primary" id="start-now-btn">Start Pulling Now</button>
+  <button class="btn btn-secondary" id="open-dash-btn">Open Dashboard / Priority List</button>
+  <div class="hint">Website-first extraction for Name, Phone, Email, Facebook &amp; Address — ready to paste in Google Sheets.</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

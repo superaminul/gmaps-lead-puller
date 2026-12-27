@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Maps Lead Puller — Live Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px 20px 24px;
+      background: #0b0f17;
+      color: #e8ecf1;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 1500px;
+      margin: 0 auto;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.65);
+    }
+    .dot.pulsing {
+      animation: pulseGlow 1.3s infinite ease-in-out;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.28); opacity: 0.65; }
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-weight: 600;
+      max-width: 540px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge[data-tone="working"] { background: #0c4a6e; color: #7dd3fc; }
+    .badge[data-tone="success"] { background: #14532d; color: #86efac; }
+    .badge[data-tone="error"] { background: #7f1d1d; color: #fca5a5; }
+
+    /* HERO PROGRESS TRACKER (Full Width Front & Center) */
+    .tracker-card {
+      background: linear-gradient(180deg, #151c2a 0%, #111622 100%);
+      border: 1px solid #263248;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tracker-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .now-box {
+      min-width: 260px;
+      flex: 1;
+    }
+    .now-kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      font-weight: 700;
+    }
+    .now-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .now-detail {
+      font-size: 12.5px;
+      color: #7dd3fc;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .now-detail.idle { color: #94a3b8; }
+
+    /* 4-Stage Pipeline */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stage {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #0d121c;
+      border: 1px solid #243044;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .stage .num {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      background: #1e293b;
+      color: #94a3b8;
+    }
+    .stage.active {
+      background: #0c334a;
+      border-color: #38bdf8;
+      color: #e0f2fe;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+    .stage.active .num {
+      background: #0ea5e9;
+      color: #fff;
+    }
+    .stage.done {
+      background: #0b2e22;
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+    .stage.done .num {
+      background: #10b981;
+      color: #052e16;
+    }
+    .stage-arrow {
+      color: #334155;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* Progress Bar Row */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .bar-track {
+      flex: 1;
+      min-width: 220px;
+      height: 10px;
+      background: #0a0e16;
+      border: 1px solid #232f44;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .progress-meta .ok { color: #86efac; }
+    .progress-meta .skip { color: #fcd34d; }
+    .progress-meta .timer {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: #94a3b8;
+    }
+
+    /* Main Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: #131823;
+      border: 1px solid #242d3f;
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 4px;
+      display: block;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #2f394e;
+      background: #0a0d14;
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+    textarea {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      resize: vertical;
+      min-height: 110px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #10b981;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #0c1018;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid #222a3a;
+    }
+    .tab-btn {
+      padding: 7px 8px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .toggles {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px 11px;
+      background: #0e121b;
+      border: 1px solid #21293a;
+      border-radius: 8px;
+    }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle input {
+      accent-color: #10b981;
+      margin: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 9px 13px;
+      border-radius: 8px;
+      border: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-grow { flex: 1; }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #0284c7);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-primary.copied { background: #16a34a; }
+    .btn-danger {
+      background: #7f1d1d;
+      color: #fecaca;
+    }
+    .btn-danger:hover:not(:disabled) { background: #991b1b; }
+    .btn-secondary {
+      background: #202838;
+      color: #e2e8f0;
+      border: 1px solid #323f56;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #2c364b; }
+    .btn-secondary.copied { background: #16a34a; border-color: #16a34a; color: #fff; }
+
+    /* FRONT & CENTER LIVE ACTIVITY PANEL */
+    .activity-card {
+      background: #131823;
+      border: 1px solid #263248;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .activity-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .activity-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .activity-count {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .activity-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 175px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .activity-feed.expanded {
+      max-height: 360px;
+    }
+    .act-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: #0b0f17;
+      border: 1px solid #1e2738;
+      font-size: 12px;
+    }
+    .act-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+      min-width: 52px;
+      text-align: center;
+    }
+    .act-tag.run { background: #0c4a6e; color: #7dd3fc; }
+    .act-tag.web { background: #1e1b4b; color: #c4b5fd; }
+    .act-tag.ok { background: #14532d; color: #86efac; }
+    .act-tag.skip { background: #451a03; color: #fcd34d; }
+    .act-tag.err { background: #7f1d1d; color: #fca5a5; }
+    .act-shop {
+      font-weight: 600;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+    .act-msg {
+      color: #94a3b8;
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .act-time {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11px;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    /* Stats & Table */
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background: #0e121b;
+      border: 1px solid #21293a;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .stat { display: inline-flex; align-items: center; gap: 5px; color: #94a3b8; }
+    .stat strong { color: #f8fafc; font-size: 13px; }
+    .stat.green strong { color: #86efac; }
+    .stat.sky strong { color: #7dd3fc; }
+    .stat.amber strong { color: #fcd34d; }
+
+    .subtabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill-group { display: inline-flex; gap: 6px; }
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #2d374b;
+      background: #0e121b;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #10b981;
+    }
+
+    .table-wrap {
+      border: 1px solid #242d3f;
+      border-radius: 10px;
+      background: #0a0d14;
+      overflow: auto;
+      max-height: 520px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      min-width: 780px;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #151b27;
+      color: #94a3b8;
+      text-align: left;
+      padding: 9px 10px;
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #242d3f;
+    }
+    tbody td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #1a2232;
+      vertical-align: top;
+      color: #e2e8f0;
+    }
+    tbody tr:hover { background: #111827; }
+    tbody tr.new-row { animation: rowFlash 1.2s ease; }
+    @keyframes rowFlash {
+      0% { background: rgba(16, 185, 129, 0.28); }
+      100% { background: transparent; }
+    }
+    .cell-mono {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .cell-link { color: #38bdf8; text-decoration: none; word-break: break-all; }
+    .cell-link:hover { text-decoration: underline; }
+    .cell-muted { color: #64748b; font-style: italic; }
+    .src-tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: #1e293b;
+      color: #cbd5e1;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .src-tag.web { background: #064e3b; color: #6ee7b7; }
+    .src-tag.skip { background: #451a03; color: #fcd34d; }
+
+    .mini-btn {
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 4px;
+    }
+    .mini-btn:hover { background: #334155; }
+    .mini-btn.del { border-color: #7f1d1d; color: #fca5a5; background: #2a1215; }
+    .mini-btn.del:hover { background: #7f1d1d; color: #fff; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #64748b;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <div class="topbar">
+      <div class="brand">
+        <span class="dot" id="live-dot"></span>
+        <div>
+          <h1>Google Maps Lead Puller v1.0.6</h1>
+          <div class="subtitle">Website-First Phone, Email &amp; Facebook Extractor &middot; 1-Click Copy to Google Sheets</div>
+        </div>
+      </div>
+      <span class="badge" id="status-badge" data-tone="neutral">Idle — Ready</span>
+    </div>
+
+    <!-- FRONT & CENTER HERO PROGRESS TRACKER -->
+    <div class="tracker-card">
+      <div class="tracker-top">
+        <div class="now-box">
+          <div class="now-kicker" id="now-kicker">CURRENT STATUS</div>
+          <div class="now-title" id="now-title">Ready to search Google Maps</div>
+          <div class="now-detail idle" id="now-detail">Set your niche &amp; location on the left, then click Start Puller.</div>
+        </div>
+
+        <div class="pipeline" id="pipeline">
+          <div class="stage" id="stage-search"><span class="num">1</span>Search Maps</div>
+          <span class="stage-arrow">&rarr;</span>
+          <div class="stage" id="stage-place"><span class="num">2</span>Read Shop</div>
+          <span class="stage-arrow">&rarr;</span>
+          <div class="stage" id="stage-website"><span class="num">3</span>Scan Website</div>
+          <span class="stage-arrow">&rarr;</span>
+          <div class="stage" id="stage-save"><span class="num">4</span>Save Row</div>
+        </div>
+      </div>
+
+      <div class="progress-row">
+        <div class="bar-track">
+          <div class="bar-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progress-pct">0%</span>
+          <span id="progress-ratio">0 / 0 shops</span>
+          <span class="ok" id="progress-saved">Saved: 0</span>
+          <span class="skip" id="progress-skipped">Skipped: 0</span>
+          <span class="timer" id="progress-timer">00:00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT SIDEBAR: Search & Settings -->
+      <div class="card">
+        <div class="tabs">
+          <button class="tab-btn active" id="mode-single-btn">Single Search</button>
+          <button class="tab-btn" id="mode-batch-btn">Priority List (Batch)</button>
+        </div>
+
+        <div id="single-mode-panel">
+          <div style="margin-bottom:9px;">
+            <label class="label" for="category-input">Category / Niche</label>
+            <input id="category-input" type="text" value="dashcam installation" placeholder="e.g. dashcam installation" />
+          </div>
+          <div>
+            <label class="label" for="location-input">Location (Strict GTA Supported)</label>
+            <input id="location-input" type="text" value="Toronto, GTA" placeholder="e.g. Toronto, GTA" />
+          </div>
+        </div>
+
+        <div id="batch-mode-panel" class="hidden">
+          <div style="margin-bottom:9px;">
+            <label class="label" for="batch-ta">Priority List (category | location)</label>
+            <textarea
+              id="batch-ta"
+              placeholder="dashcam installation | Toronto, GTA&#10;window tinting | Toronto, GTA&#10;remote car starter | Mississauga, ON"
+            >dashcam installation | Toronto, GTA</textarea>
+          </div>
+          <div>
+            <label class="label" for="batch-default-loc">Default Location (if line has no "|")</label>
+            <input id="batch-default-loc" type="text" value="Toronto, GTA" placeholder="Toronto, GTA" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label class="label" for="max-results">Target NEW Leads / Run</label>
+            <select id="max-results">
+              <option value="10">10 new leads</option>
+              <option value="20">20 new leads</option>
+              <option value="40">40 new leads</option>
+              <option value="60" selected>60 new leads</option>
+              <option value="100">100 new leads</option>
+              <option value="150">150 new leads</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="delay-ms">Pause Between Shops</label>
+            <select id="delay-ms">
+              <option value="400">0.4s (Fast)</option>
+              <option value="900" selected>0.9s (Recommended)</option>
+              <option value="2000">2.0s (Safe)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="label" for="extra-cities">Extra Allowed Cities (optional)</label>
+          <input id="extra-cities" type="text" placeholder="e.g. Hamilton, Barrie" />
+        </div>
+
+        <div class="toggles">
+          <label class="toggle">
+            <input type="checkbox" id="strict-loc-cb" checked />
+            <span>Strict Location Filter (Toronto &amp; all GTA)</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="require-must-cb" checked />
+            <span>100% Must: Require Phone &amp; Address</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="website-first-cb" checked />
+            <span>Website-First (Phone, Email &amp; FB from site)</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="contact-page-cb" checked />
+            <span>Scan Contact page if Email/FB missing</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="bg-safe-cb" checked />
+            <span>Background-Safe Mode (run silently while I use other tabs/apps)</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="focus-maps-cb" />
+            <span>Focus Maps tab during search scroll (only if hidden Maps stalls)</span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary btn-grow" id="start-btn">Start Puller</button>
+          <button class="btn btn-danger" id="stop-btn" disabled>Stop</button>
+        </div>
+      </div>
+
+      <!-- RIGHT MAIN FRONT: Live Activity Stream + Live Results Table -->
+      <div class="right-col">
+        <!-- Front & Center Live Activity Feed -->
+        <div class="activity-card">
+          <div class="activity-header">
+            <div class="activity-title">
+              <span>Live Activity Feed</span>
+              <span class="activity-count" id="activity-count">0 events</span>
+            </div>
+            <button class="mini-btn" id="toggle-activity-btn">Expand</button>
+          </div>
+          <div class="activity-feed" id="log-list">
+            <div class="act-row">
+              <span class="act-tag run">READY</span>
+              <span class="act-shop">System Ready</span>
+              <span class="act-msg">Click "Start Puller" to watch every step live here.</span>
+              <span class="act-time">--:--:--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Card -->
+        <div class="card">
+          <div class="actions" style="align-items:center;">
+            <button class="btn btn-primary btn-grow" id="copy-all-btn" disabled>Copy All for Google Sheets (0)</button>
+            <button class="btn btn-secondary" id="copy-new-btn" disabled>Copy New (0)</button>
+            <button class="btn btn-secondary" id="export-csv-btn" disabled>Export CSV</button>
+            <button class="btn btn-secondary" id="clear-btn" title="Clears table rows while remembering already-pulled shops so your next run continues with NEW shops">Clear Table</button>
+            <button class="btn btn-secondary" id="reset-seen-btn" title="Forgets remembered shops so the next run starts fresh from #1">Reset Seen (0)</button>
+          </div>
+
+          <div class="subtabs">
+            <div class="pill-group">
+              <button class="pill active" id="view-leads-btn">Valid Leads (<span id="valid-count">0</span>)</button>
+              <button class="pill" id="view-skipped-btn">Skipped (<span id="skipped-count">0</span>)</button>
+            </div>
+            <label class="toggle" style="font-size:12px;">
+              <input type="checkbox" id="include-header-cb" />
+              <span>Include header row when copying</span>
+            </label>
+          </div>
+
+          <div class="stats-bar">
+            <span class="stat green">Leads: <strong id="stat-total">0</strong></span>
+            <span class="stat sky">With Email: <strong id="stat-email">0</strong></span>
+            <span class="stat sky">With Facebook: <strong id="stat-fb">0</strong></span>
+            <span class="stat">From Website: <strong id="stat-web">0</strong></span>
+            <span class="stat amber">Skipped: <strong id="stat-skip">0</strong></span>
+          </div>
+
+          <!-- Valid Leads Table -->
+          <div class="table-wrap" id="leads-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:36px;">#</th>
+                  <th style="width:18%;">Name</th>
+                  <th style="width:14%;">Phone Number</th>
+                  <th style="width:18%;">Email</th>
+                  <th style="width:18%;">Facebook Link</th>
+                  <th style="width:22%;">Address</th>
+                  <th style="width:92px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="leads-tbody">
+                <tr>
+                  <td colspan="7" class="empty-state">
+                    No leads pulled yet. Click <b>Start Puller</b> — shops will stream in one by one!
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Skipped Table -->
+          <div class="table-wrap hidden" id="skipped-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:20%;">Name</th>
+                  <th style="width:20%;">Reason Skipped</th>
+                  <th style="width:14%;">Phone</th>
+                  <th style="width:32%;">Address</th>
+                  <th style="width:14%;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="skipped-tbody">
+                <tr>
+                  <td colspan="5" class="empty-state">No skipped places yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="utils.js"></script>
+  <script src="runner.js"></script>
+</body>
+</html>
